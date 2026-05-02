@@ -1,0 +1,39 @@
+
+
+services:
+
+  db-mock:
+    build: ./database
+    container_name: db-mock
+    volumes:
+      - shared-data:/data
+    networks:
+      - app-network
+
+  backend-api:
+    build: ./backend
+    container_name: backend-api
+    depends_on:
+      - db-mock
+    restart: on-failure
+    volumes:
+      - shared-data:/data
+    networks:
+      - app-network
+
+  health-checker:
+    build: ./monitor
+    container_name: health-checker
+    depends_on:
+      - backend-api
+    restart: always
+    volumes:
+      - shared-data:/data
+    networks:
+      - app-network
+
+volumes:
+  shared-data:
+
+networks:
+  app-network:
